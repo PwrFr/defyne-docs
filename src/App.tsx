@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import * as Icons from "defyne-icons";
 import pkg from "../package.json";
 import { toast } from "sonner";
+import { useTheme } from "@/components/theme-provider";
 
 // Strip the range prefix (e.g. "^2.0.1" -> "2.0.1").
 const iconsVersion = pkg.dependencies["defyne-icons"].replace(/^[^\d]*/, "");
@@ -12,7 +13,10 @@ export default function App() {
   const [search, setSearch] = useState("");
   const [size, setSize] = useState(24);
   const [strokeWidth, setStrokeWidth] = useState(2);
-  const [color, setColor] = useState("#0f172a");
+  const { resolvedTheme } = useTheme();
+  // null = follow the theme until the user picks a color.
+  const [color, setColor] = useState<string | null>(null);
+  const themeColor = resolvedTheme === "dark" ? "#fafafa" : "#0a0a0a";
   const [copiedName, setCopiedName] = useState<string | null>(null);
   const [activePm, setActivePm] = useState<PackageManager>("bun");
   const [copiedInstall, setCopiedInstall] = useState(false);
@@ -50,25 +54,28 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen  text-slate-900 antialiased selection:bg-indigo-500 selection:text-white">
+    <div className="min-h-screen bg-background text-foreground antialiased selection:bg-primary selection:text-primary-foreground">
       {/* Hero Header */}
-      <header>
+      <header id="introduction" className="scroll-mt-12">
         <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
           <div className="flex flex-col items-center text-center">
-            <span className="rounded-full bg-indigo-50 px-3.5 py-1 text-xs font-semibold tracking-wide text-indigo-600">
+            {/* <span className="rounded-full bg-muted px-3.5 py-1 text-xs font-semibold tracking-wide text-muted-foreground">
               v{iconsVersion} • Open Source
-            </span>
-            <h1 className="mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl text-indigo-600">
+            </span> */}
+            <h1 className="mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl text-indigo-600 dark:text-indigo-500">
               Defyne Icons
             </h1>
-            <p className="mt-3 max-w-xl text-base text-slate-600 sm:text-lg">
+            <p className="mt-3 max-w-xl text-base text-muted-foreground sm:text-lg">
               A clean, modern React icon library customizable with Tailwind CSS,
               stroke width, and arbitrary sizes.
             </p>
 
             {/* Installation Box */}
-            <div className="mt-8 w-full max-w-lg">
-              <div className="flex gap-2 border-b border-slate-200 bg-slate-100 p-1.5 rounded-t-xl text-xs font-medium">
+            <div
+              id="installation"
+              className="mt-8 w-full max-w-lg scroll-mt-16"
+            >
+              <div className="flex gap-2 border border-b-0 bg-muted p-1.5 rounded-t-xl text-xs font-medium">
                 {(["bun", "npm", "pnpm", "yarn"] as PackageManager[]).map(
                   (pm) => (
                     <button
@@ -76,8 +83,8 @@ export default function App() {
                       onClick={() => setActivePm(pm)}
                       className={`rounded-lg px-3 py-1 transition-colors ${
                         activePm === pm
-                          ? "bg-white text-slate-900 shadow-sm font-semibold"
-                          : "text-slate-500 hover:text-slate-900"
+                          ? "bg-background text-foreground shadow-sm font-semibold"
+                          : "text-muted-foreground hover:text-foreground"
                       }`}
                     >
                       {pm}
@@ -85,13 +92,13 @@ export default function App() {
                   ),
                 )}
               </div>
-              <div className="flex items-center justify-between rounded-b-xl border border-t-0 border-slate-200 bg-slate-900 px-4 py-3 text-left font-mono text-sm text-slate-100 shadow-sm">
+              <div className="flex items-center justify-between rounded-b-xl border bg-card px-4 py-3 text-left font-mono text-sm text-card-foreground shadow-sm">
                 <code>{installCommands[activePm]} defyne-icons</code>
                 <button
                   onClick={() =>
                     copyToClipboard(installCommands[activePm] + "defyne-icons")
                   }
-                  className="rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-sans text-slate-300 transition-colors hover:bg-slate-700 hover:text-white"
+                  className="rounded-md border bg-secondary px-2.5 py-1 text-xs font-sans text-secondary-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
                 >
                   {copiedInstall ? "Copied!" : "Copy"}
                 </button>
@@ -102,33 +109,30 @@ export default function App() {
       </header>
 
       {/* Main Content Area */}
-      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <section
+        id="icons"
+        className="mx-auto w-full max-w-6xl scroll-mt-12 px-4 py-10 sm:px-6"
+      >
         {/* Controls Toolbar */}
-        <div className="sticky top-4 z-40 mb-8 rounded-2xl border border-slate-200/80 bg-white/5 p-4 shadow-sm backdrop-blur-xl">
+        <div className="sticky top-16 z-40 mb-8 rounded-2xl border bg-background/80 p-4 shadow-sm backdrop-blur-xl">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             {/* Search Input */}
             <div className="relative flex-1">
-              <svg
-                className="pointer-events-none absolute left-3.5 top-3 h-5 w-5 text-slate-400"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <circle cx="11" cy="11" r="8" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
+              <Icons.Search
+                size={20}
+                className="pointer-events-none absolute left-3.5 top-3 text-muted-foreground"
+              />
               <input
                 type="text"
                 // placeholder={`Search ${iconList.length} icons...`}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-4 text-sm outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-50"
+                className="w-full rounded-xl border border-input bg-transparent py-2.5 pl-10 pr-4 text-sm outline-none transition placeholder:text-muted-foreground focus:border-ring focus:ring-3 focus:ring-ring/50 dark:bg-input/30"
               />
             </div>
 
             {/* Interactive Toggles */}
-            <div className="flex flex-wrap items-center gap-6 text-xs font-medium text-slate-600">
+            <div className="flex flex-wrap items-center gap-6 text-xs font-medium text-muted-foreground">
               {/* Size Slider */}
               <div className="flex items-center gap-2">
                 <span>Size:</span>
@@ -139,9 +143,9 @@ export default function App() {
                   step="4"
                   value={size}
                   onChange={(e) => setSize(Number(e.target.value))}
-                  className="h-1.5 w-24 cursor-pointer accent-indigo-600"
+                  className="h-1.5 w-24 cursor-pointer accent-primary"
                 />
-                <span className="w-8 font-mono text-slate-900">{size}px</span>
+                <span className="w-8 font-mono text-foreground">{size}px</span>
               </div>
 
               {/* Stroke Width Slider */}
@@ -154,9 +158,9 @@ export default function App() {
                   step="0.5"
                   value={strokeWidth}
                   onChange={(e) => setStrokeWidth(Number(e.target.value))}
-                  className="h-1.5 w-20 cursor-pointer accent-indigo-600"
+                  className="h-1.5 w-20 cursor-pointer accent-primary"
                 />
-                <span className="w-6 font-mono text-slate-900">
+                <span className="w-6 font-mono text-foreground">
                   {strokeWidth}
                 </span>
               </div>
@@ -166,9 +170,9 @@ export default function App() {
                 <span>Color:</span>
                 <input
                   type="color"
-                  value={color}
+                  value={color ?? themeColor}
                   onChange={(e) => setColor(e.target.value)}
-                  className="h-7 w-7 cursor-pointer rounded-lg border border-slate-200 bg-transparent p-0.5"
+                  className="h-7 w-7 cursor-pointer rounded-lg border bg-transparent"
                 />
               </div>
             </div>
@@ -187,7 +191,7 @@ export default function App() {
                     name,
                   )
                 }
-                className="group relative flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white p-5 text-center transition-all duration-150 hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md active:translate-y-0"
+                className="group relative flex flex-col items-center justify-center rounded-xl border bg-card text-card-foreground p-5 text-center transition-all duration-150 hover:-translate-y-0.5 hover:border-ring hover:bg-accent hover:shadow-md active:translate-y-0"
               >
                 <div
                   className="flex items-center justify-center transition-transform group-hover:scale-110"
@@ -196,12 +200,14 @@ export default function App() {
                   <IconComponent
                     size={size}
                     strokeWidth={strokeWidth}
-                    style={{ stroke: color }}
+                    style={{ stroke: color ?? themeColor }}
                   />
                 </div>
                 <span
-                  className={`mt-3 truncate w-full text-xs font-medium group-hover:text-indigo-600 ${
-                    copiedName === name ? "text-emerald-600" : "text-slate-600"
+                  className={`mt-3 truncate w-full text-xs font-medium group-hover:text-foreground ${
+                    copiedName === name
+                      ? "text-foreground"
+                      : "text-muted-foreground"
                   }`}
                 >
                   {copiedName === name ? "Copied!" : name}
@@ -210,20 +216,20 @@ export default function App() {
             ))}
           </div>
         ) : (
-          <div className="rounded-2xl border border-dashed border-slate-300 p-12 text-center">
-            <p className="text-sm text-slate-500">
+          <div className="rounded-2xl border border-dashed p-12 text-center">
+            <p className="text-sm text-muted-foreground">
               No icons matching "
-              <span className="font-semibold text-slate-800">{search}</span>"
+              <span className="font-semibold text-foreground">{search}</span>"
             </p>
             <button
               onClick={() => setSearch("")}
-              className="mt-3 text-xs font-semibold text-indigo-600 hover:underline"
+              className="mt-3 text-xs font-semibold text-primary hover:underline"
             >
               Clear search filter
             </button>
           </div>
         )}
-      </main>
+      </section>
     </div>
   );
 }
