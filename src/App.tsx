@@ -1,11 +1,7 @@
 import { useState, useMemo } from "react";
 import * as Icons from "defyne-icons";
-import pkg from "../package.json";
 import { toast } from "sonner";
 import { useTheme } from "@/components/theme-provider";
-
-// Strip the range prefix (e.g. "^2.0.1" -> "2.0.1").
-const iconsVersion = pkg.dependencies["defyne-icons"].replace(/^[^\d]*/, "");
 
 type PackageManager = "bun" | "npm" | "pnpm" | "yarn";
 
@@ -59,9 +55,6 @@ export default function App() {
       <header id="introduction" className="scroll-mt-12">
         <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
           <div className="flex flex-col items-center text-center">
-            {/* <span className="rounded-full bg-muted px-3.5 py-1 text-xs font-semibold tracking-wide text-muted-foreground">
-              v{iconsVersion} • Open Source
-            </span> */}
             <h1 className="mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl text-indigo-600 dark:text-indigo-500">
               Defyne Icons
             </h1>
